@@ -1,46 +1,112 @@
 # Repo Readiness Auditor
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![CI](https://github.com/Abderraouf-yt/repo-readiness-auditor/actions/workflows/ci.yml/badge.svg)](https://github.com/Abderraouf-yt/repo-readiness-auditor/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/repo-readiness-auditor.svg)](https://www.npmjs.com/package/repo-readiness-auditor)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Node](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](package.json)
 
-An advanced AI Agent skill that performs comprehensive, multi-language audits of local and remote project directories. It ensures repositories are clean, secure, modular, and ready for GitHub.
+**The deterministic readiness audit for AI-era repositories.**
+Zero-dependency CLI + GitHub Action + agent skill. It catches leaked secrets, unsafe
+GitHub Actions, broken `.gitignore` coverage — and the files nobody else linters:
+`AGENTS.md`, MCP server configs, and AI-skill repos.
 
-Designed for AI coding assistants like **Claude Code**, **Gemini**, **Windsurf**, and **Cursor** that support Model Context Protocol (MCP) or instruction-based skills.
-
-## Features
-
-- 🔍 **Tech Stack Detection**: Auto-detects 16+ frameworks (Django, Next.js, Rust, Go, etc.).
-- 🛡️ **Secrets Scanning**: Deep regex scanning for AWS, OpenAI, Stripe, GitHub PATs, and more.
-- 🧹 **Dangerous Files Check**: Flags `node_modules`, `.env`, `.venv`, and build artifacts.
-- 🤖 **AI Config Audit**: Validates `AGENTS.md`, `CLAUDE.md`, and `.cursorrules` following 2026 best practices.
-- 🐙 **GitHub Best Practices (2026)**: Enforces `SECURITY.md`, `CODEOWNERS`, and standardized PR/Issue templates.
-- 🌐 **Remote Mode**: Connects via `github-mcp-server` to audit live, already-pushed GitHub repositories.
-- 🏗️ **Project Structure Validation**: Compares your layout to ideal 2026 framework structures.
-- 🔌 **MCP Server Audit**: Detects Model Context Protocol servers and validates transport security, modularity, containerization, and SDK conformance.
-- 🔐 **CI/CD & Actions Security**: Flags default write permissions, dangerous `pull_request_target` checkouts, and missing Dependabot/Renovate config.
-- 🛠️ **Auto-Remediation (Fix-It Mode)**: Scaffolds `SECURITY.md`, `CODE_OF_CONDUCT.md`, `dependabot.yml`, OIDC workflow, `CODEOWNERS`, and `.gitignore` from bundled templates.
-- 🏆 **Graded Report**: Outputs an A–F repository grade plus a remediation & prevention section.
-
-## Installation
-
-### For Gemini CLI
-Install natively via the Gemini CLI Skills ecosystem:
 ```bash
-gemini skills install https://github.com/Abderraouf-yt/repo-readiness-auditor
+npx repo-readiness-auditor .
 ```
 
-### For other AI Agents (Claude Code, Cursor, Windsurf)
-Clone or copy this directory into your AI agent's skills or instructions folder (e.g., `.agents/skills/repo-readiness-auditor`).
+```text
+🛡  Repo Readiness Audit — my-app
+   Grade B · 82/100 · ✖ 0 error(s) · ⚠ 3 warning(s) · ℹ 2 note(s)
+   Stacks: node, docker
 
-## Usage
+WARNINGS (3)
+  ⚠ [workflows.missing-permissions] Workflow has no explicit permissions: .github/workflows/ci.yml
+      fix: Add a top-level `permissions: contents: read` and grant extra scopes per job only.
+  …
+```
 
-Simply ask your AI assistant:
-- *\"Audit my project structure\"*
-- *\"Prepare this repo for GitHub\"*
-- *\"Check my pushed repos for leaked secrets\"*
-- *\"Is my repo clean?\"*
+## What it checks
 
-The agent will automatically trigger the skill and run an 11-step audit workflow, producing a professional markdown report with critical issues, warnings, and actionable fixes.
+| Check | Finds |
+|---|---|
+| `secrets` | 14 high-signal patterns (AWS, GitHub, Google, Stripe, OpenAI, Anthropic, Slack, DB DSN, private keys). Values masked in the report. |
+| `docs` | README / LICENSE / .gitignore, plus optional community files |
+| `hygiene` | committed `.env`, keys, `credentials.json`, `node_modules/`, `.pyc` |
+| `gitignore` | stack-aware coverage (node, python, next, rust, java, dotnet, php, dart) |
+| `workflows` | missing `permissions:`, `write-all`, `pull_request_target` + checkout, unpinned actions |
+| `agent` | `AGENTS.md` / `CLAUDE.md` over 300 lines, committed local AI configs (`.mcp.json`, `.claude/*.local.md`, `skills-lock.json`) |
+| `skills` | SKILL.md frontmatter (name, description ≤1024), >500 lines, missing referenced files, skill dirs without SKILL.md |
+| `mcp` | MCP servers without `.env.example`, committed MCP client configs |
+
+Grades: **A** ≥90 · **B** ≥80 · **C** ≥70 · **D** ≥60 · **F** <60 (error −25, warning −5).
+
+## CLI
+
+```bash
+npx repo-readiness-auditor [target] [options]
+
+  -f, --format <pretty|json|markdown>   output format (default: pretty)
+  -o, --output <file>                   write the formatted report to a file
+      --json-output <file>              write the machine-readable JSON report here
+      --fail-on <error|warning|never>   exit 1 threshold (default: error)
+      --only <checks>                   only run these checks (comma separated)
+      --ignore <ids>                    ignore findings by id prefix or check name
+  -q, --quiet                           do not print the report to stdout
+  -h, --help / -v, --version
+```
+
+**Exit codes:** `0` clean · `1` findings at/above threshold · `2` usage error.
+
+**False positive?** add `rra-ignore` to the line (or `rra-ignore-file` at the top of the file), or use `--ignore <id>`.
+
+## GitHub Action
+
+Posts (or updates) one PR comment, writes the report to the job summary, and fails the
+step when findings reach `fail-on`:
+
+```yaml
+name: Repo Readiness
+on: [pull_request]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: Abderraouf-yt/repo-readiness-auditor@v2
+        with:
+          fail-on: error        # error | warning | never
+          comment: 'true'       # upsert the PR comment
+```
+
+Outputs: `exit_code`, `score`, `grade`.
+
+## Use as an agent skill
+
+`SKILL.md` is the agent-facing entrypoint — it tells the agent to **run the CLI** instead of
+eyeballing files. Copy this repo into your agent's skills folder (e.g.
+`.agents/skills/repo-readiness-auditor`) or install it with your agent CLI; the skill only
+needs `node` and `npx` on the host.
+
+Deep context lives in `references/` and is loaded on demand: `secret-patterns.md`,
+`gitignore-patterns.md`, `project-structures.md`, `mcp-standards.md`, `skill-standards.md`,
+`remediation-guide.md`, `templates/`.
+
+## Evidence
+
+We ran v2.0.0 across 30+ real public repositories and published the catch table, with an
+honest false-positive review: **[docs/EVIDENCE.md](docs/EVIDENCE.md)**.
+
+## Development
+
+```bash
+node --test tests/*.test.mjs     # 11 tests
+node bin/rra.mjs .               # self-audit
+npm pack --dry-run               # package contents
+```
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+MIT © Abderraouf Yacine Toumi — un produit Findiacs.
