@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.1] - 2026-12-17
+### Fixed — false positives found by the v2.0.0 evidence run (`docs/EVIDENCE.md`)
+- `secrets`: placeholder downgrade now applies to all severities; findings inside test/fixture paths and `*.test.*` files are downgraded one level; `PLACEHOLDER_RE` adds `password`, `passwd`, `should_be`.
+- `secrets.npm-token`: no longer matches `${VAR}` interpolation.
+- `hygiene.private-key-committed`: reads file content — public certificates / PGP public keys → info, test fixtures → warning.
+- `hygiene.env-committed`: `.env` without credential-looking keys → warning instead of error.
+- `skills.missing-reference`: strips `#anchors` and accepts glob references (`references/*.md`).
+- `docs.license`: accepts `LICENSE-APACHE`, `license-mit`, `COPYING.*`, `UNLICENSE`.
+- `mcp.missing-env-example`: accepts `env.example` (no leading dot).
+- `docs.community`: one combined info finding instead of 1–7 per repo.
+- 35-repo re-scan: errors 23 → 0, warnings 216 → 123, A grades 14 → 21, F grades 11 → 3 (all remaining are real workflow findings).
+
 ## [2.0.0] - 2026-12-17
 ### Added
 - **Deterministic CLI** (`npx repo-readiness-auditor`, zero dependencies, Node ≥18) with 8 checks: `docs`, `hygiene`, `secrets`, `gitignore`, `workflows`, `agent`, `skills`, `mcp`.

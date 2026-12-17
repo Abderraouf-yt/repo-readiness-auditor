@@ -1,17 +1,25 @@
-const ENV_OK = /^\.env\.(example|sample|template)$/i;
+import { readText } from '../files.mjs';
+import { TEST_PATH_RE } from '../rules/secret-patterns.mjs';
 
-export function checkHygiene(files) {
+const ENV_OK = /^\.env\.(example|sample|template)$/i;
+const PUBLIC_KEY_CONTENT = /BEGIN (?:CERTIFICATE|PGP PUBLIC KEY BLOCK|PUBLIC KEY)/;
+
+export function checkHygiene(root, files) {
   const findings = [];
   for (const file of files) {
     const base = file.split('/').pop();
 
     if (/^\.env($|\.)/.test(base) && !ENV_OK.test(base)) {
+      const content = readText(root, file, 64 * 1024) || '';
+      const looksSensitive = /(?:KEY|SECRET|TOKEN|PASSWORD|PASSWD|CREDENTIAL|PRIVATE)[A-Z0-9_]*\s*=\s*\S+/i.test(content) || /:\/\/[^\s]+:[^\s@]+@/.test(content);
       findings.push({
         id: 'hygiene.env-committed',
         check: 'hygiene',
-        severity: 'error',
+        severity: looksSensitive ? 'error' : 'warning',
         title: `Environment file committed: ${file}`,
-        message: `${file} is tracked — .env files hold real credentials and must be gitignored.`,
+        message: looksSensitive
+          ? `${file} is tracked and contains credential-looking keys.`
+          : `${file} is tracked but no credential-like keys were detected — still gitignore it.`,
         path: file,
         remediation: 'Remove it from git (git rm --cached), add .env to .gitignore, rotate anything inside, and ship a .env.example.',
       });
@@ -19,14 +27,25 @@ export function checkHygiene(files) {
     }
 
     if (/\.(pem|key|p12|pfx|jks|keystore)$/i.test(base) || base === 'id_rsa' || base === 'id_ed25519' || base === '.netrc') {
+      const content = readText(root, file, 64 * 1024) || '';
+      const isPublic = PUBLIC_KEY_CONTENT.test(content);
+      let severity = 'error';
+      let extra = '';
+      if (isPublic) {
+        severity = 'info';
+        extra = ' — looks like a public certificate/key, not a secret';
+      } else if (TEST_PATH_RE.test(file)) {
+        severity = 'warning';
+        extra = ' — inside a test/fixture path';
+      }
       findings.push({
         id: 'hygiene.private-key-committed',
         check: 'hygiene',
-        severity: 'error',
+        severity,
         title: `Key or credential file committed: ${file}`,
-        message: `${file} looks like a private key or credential store.`,
+        message: `${file} looks like a private key or credential store${extra}.`,
         path: file,
-        remediation: 'Rotate the key, remove the file from git history, and add the pattern to .gitignore.',
+        remediation: 'Revoke the key, remove the file from git history, and add the pattern to .gitignore.',
       });
       continue;
     }
@@ -35,7 +54,7 @@ export function checkHygiene(files) {
       findings.push({
         id: 'hygiene.credentials-committed',
         check: 'hygiene',
-        severity: 'error',
+        severity: TEST_PATH_RE.test(file) ? 'warning' : 'error',
         title: `Credential file committed: ${file}`,
         message: `${file} looks like a credentials/service-account JSON.`,
         path: file,
