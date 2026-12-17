@@ -16,7 +16,7 @@ export function checkDocs(files) {
     });
   }
 
-  if (!hasAny((f) => /^(LICENSE|LICENSE\.\w+|LICENCE|COPYING)$/i.test(f))) {
+  if (!hasAny((f) => /^(LICEN[CS]E(?:[-_.].*)?|COPYING.*|UNLICEN[CS]E)$/i.test(f))) {
     findings.push({
       id: 'docs.license',
       check: 'docs',
@@ -48,17 +48,19 @@ export function checkDocs(files) {
     ['.github/ISSUE_TEMPLATE/', (f) => f.startsWith('.github/ISSUE_TEMPLATE/')],
     ['.github/dependabot.yml', (f) => /^(\.github\/dependabot\.ya?ml|renovate\.json)$/i.test(f)],
   ];
+  const missing = [];
   for (const [label, pred] of community) {
-    if (!hasAny(pred)) {
-      findings.push({
-        id: 'docs.community',
-        check: 'docs',
-        severity: 'info',
-        title: `Optional community file missing: ${label}`,
-        message: `Consider adding ${label} (community/security hygiene).`,
-        remediation: `Add ${label} — templates for SECURITY.md, CODE_OF_CONDUCT.md and dependabot.yml are in references/templates/.`,
-      });
-    }
+    if (!hasAny(pred)) missing.push(label);
+  }
+  if (missing.length > 0) {
+    findings.push({
+      id: 'docs.community',
+      check: 'docs',
+      severity: 'info',
+      title: `Optional community files missing: ${missing.join(', ')}`,
+      message: `${missing.length} optional community file(s) not found.`,
+      remediation: 'Add what you need — templates for SECURITY.md, CODE_OF_CONDUCT.md and dependabot.yml are in references/templates/.',
+    });
   }
   return findings;
 }

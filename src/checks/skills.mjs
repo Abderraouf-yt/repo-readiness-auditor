@@ -107,9 +107,18 @@ export function checkSkills(root, files) {
     const refs = new Set();
     for (const m of text.matchAll(/`((?:references|scripts)\/[^`\s]+)`/g)) refs.add(m[1]);
     for (const m of text.matchAll(/\]\(((?:references|scripts)\/[^)\s]+)\)/g)) refs.add(m[1]);
-    for (const ref of refs) {
+    for (const rawRef of refs) {
+      const ref = rawRef.split('#')[0].trim();
+      if (!ref) continue;
       const resolved = dir ? `${dir}/${ref}` : ref;
-      const exists = ref.endsWith('/') ? files.some((f) => f.startsWith(resolved)) : files.includes(resolved);
+      let exists;
+      if (ref.includes('*')) {
+        exists = files.some((f) => f.startsWith(resolved.split('*')[0]));
+      } else if (ref.endsWith('/')) {
+        exists = files.some((f) => f.startsWith(resolved));
+      } else {
+        exists = files.includes(resolved);
+      }
       if (!exists) {
         findings.push({
           id: 'skills.missing-reference',

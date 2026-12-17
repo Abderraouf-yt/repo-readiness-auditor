@@ -1,5 +1,5 @@
 import { readText } from '../files.mjs';
-import { PLACEHOLDER_RE, SECRET_PATTERNS } from '../rules/secret-patterns.mjs';
+import { PLACEHOLDER_RE, SECRET_PATTERNS, TEST_PATH_RE } from '../rules/secret-patterns.mjs';
 
 const SCANNABLE_EXT =
   /\.(?:js|mjs|cjs|ts|tsx|jsx|py|rb|php|go|rs|java|cs|kt|swift|scala|sh|bash|zsh|ps1|yml|yaml|json|toml|ini|cfg|conf|properties|xml|html|txt|env)$/i;
@@ -24,7 +24,8 @@ export function checkSecrets(root, files) {
         const m = pattern.re.exec(line);
         if (!m) continue;
         let severity = pattern.severity;
-        if (severity === 'error' && PLACEHOLDER_RE.test(line)) severity = 'info';
+        if (PLACEHOLDER_RE.test(line)) severity = 'info';
+        if (TEST_PATH_RE.test(file)) severity = severity === 'error' ? 'warning' : 'info';
         const masked = line.trim().slice(0, 160).replace(m[0], `${m[0].slice(0, 4)}…[masked]`);
         findings.push({
           id: pattern.id,

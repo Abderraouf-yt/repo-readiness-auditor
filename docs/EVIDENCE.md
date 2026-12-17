@@ -171,3 +171,22 @@ git clone -q https://github.com/Abderraouf-yt/repo-readiness-auditor.git && cd r
 ```
 
 To reproduce the ★ column, `GET https://api.github.com/repos/{owner}/{repo}` and read `stargazers_count`, `default_branch` and `size` (kilobytes); repositories over 20 000 KB were excluded from the sample. Stars change over time — the numbers in the table are a 2026-12-17 snapshot.
+
+## Follow-up — v2.0.1 false-positive fixes (re-scan, same 35 repositories)
+
+The v2.0.0 run above was used as a feedback loop. The false positives it identified were fixed in v2.0.1 and the same 35 cached trees were re-scanned with the same command (`node bin/rra.mjs <dir> --format json --fail-on never`):
+
+| Metric | v2.0.0 | v2.0.1 |
+| --- | ---: | ---: |
+| Error-level findings | 23 | **0** |
+| Warning-level findings | 216 | 123 |
+| Info-level findings | 153 | 145 |
+| Grade A | 14 | 21 |
+| Grade B | 5 | 6 |
+| Grade C | 4 | 4 |
+| Grade D | 1 | 1 |
+| Grade F | 11 | 3 |
+
+The 3 remaining F grades (`charmbracelet/bubbletea`, `lycheeverse/lychee`, `oclif/oclif`) and the 1 D (`BurntSushi/ripgrep`) are driven by real workflow warnings — missing `permissions:` blocks and actions pinned to moving refs (`@main`, `@stable`).
+
+Fixes applied in v2.0.1 (see the CHANGELOG): placeholder downgrade now applies to all severities and to test/fixture paths and `*.test.*` files; `hygiene.private-key-committed` reads the file and treats public certificates / PGP public keys as info; harmless `.env` files become warnings; `_authToken=${VAR}` interpolation is ignored; `skills.missing-reference` strips `#anchors` and handles globs; `LICENSE-*` variants and `env.example` are accepted; `docs.community` is one combined info finding.

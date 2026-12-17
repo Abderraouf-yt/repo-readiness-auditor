@@ -4,7 +4,7 @@ export function checkMcp(files, ctx) {
   const findings = [];
   if (!ctx.mcp) return findings;
 
-  if (!files.some((f) => /^\.env\.(example|sample|template)$/.test(f))) {
+  if (!files.some((f) => /^\.?env\.(example|sample|template)$/i.test(f))) {
     findings.push({
       id: 'mcp.missing-env-example',
       check: 'mcp',

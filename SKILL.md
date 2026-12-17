@@ -76,7 +76,7 @@ Always ask before pushing fixes to a remote repo. Report in the same Markdown st
 {
   "schemaVersion": 1,
   "tool": "repo-readiness-auditor",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "summary": { "score": 82, "grade": "B", "counts": { "error": 0, "warning": 3, "info": 2 } },
   "findings": [{ "id": "docs.readme", "severity": "warning", "title": "Missing README.md", "path": "...", "line": 12 }]
 }

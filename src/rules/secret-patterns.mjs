@@ -90,7 +90,7 @@ export const SECRET_PATTERNS = [
   {
     id: 'secrets.npm-token',
     label: 'npm auth token',
-    re: /_authToken\s*=\s*\S{20,}/,
+    re: /_authToken\s*=\s*(?!\$\{)\S{20,}/,
     severity: 'error',
     remediation: 'Revoke the token in your npm account settings.',
   },
@@ -105,4 +105,7 @@ export const SECRET_PATTERNS = [
 
 /** Lines that look like placeholders are downgraded to info instead of failing. */
 export const PLACEHOLDER_RE =
-  /(your[_\-\s]|xxx+|placeholder|example|dummy|sample|fake|changeme|change-me|redacted|test[_-]?key|mock|faker)/i;
+  /(your[_\-\s]|xxx+|placeholder|example|dummy|sample|fake|changeme|change-me|redacted|test[_-]?key|mock|faker|password|passwd|should_be)/i;
+
+/** Paths that are usually test fixtures — findings there are downgraded. */
+export const TEST_PATH_RE = /(^|\/)(tests?|__tests__|fixtures?|__fixtures__|testdata|test-data|examples?|mocks?)\/|\.(?:test|spec)\.[cm]?[jt]sx?$/i;

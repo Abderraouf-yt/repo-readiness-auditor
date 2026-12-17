@@ -11,7 +11,7 @@ import { checkSkills } from './checks/skills.mjs';
 import { checkMcp } from './checks/mcp.mjs';
 import { summarize, sortFindings, exitCodeFor } from './scoring.mjs';
 
-export const VERSION = '2.0.0';
+export const VERSION = '2.0.1';
 export const CHECK_NAMES = ['docs', 'hygiene', 'secrets', 'gitignore', 'workflows', 'agent', 'skills', 'mcp'];
 
 /**
@@ -29,7 +29,7 @@ export function runAudit(root, opts = {}) {
 
   let findings = [];
   if (active('docs')) findings.push(...checkDocs(files));
-  if (active('hygiene')) findings.push(...checkHygiene(files));
+  if (active('hygiene')) findings.push(...checkHygiene(root, files));
   if (active('secrets')) findings.push(...checkSecrets(root, files));
   if (active('gitignore')) findings.push(...checkGitignore(root, files, ctx.stacks));
   if (active('workflows')) findings.push(...checkWorkflows(root, files));
