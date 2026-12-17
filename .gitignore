@@ -15,3 +15,13 @@ desktop.ini
 .cursor/
 .cline/
 .roo/
+
+# Node / npm
+node_modules/
+coverage/
+*.tgz
+
+# Environment files
+.env
+.env.*
+!.env.example

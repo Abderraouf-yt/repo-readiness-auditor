@@ -1,0 +1,83 @@
+name: 'Repo Readiness Auditor'
+description: 'Deterministic readiness audit for AI-era repositories: leaked secrets, workflow permissions, .gitignore coverage, AGENTS.md hygiene, MCP server and skill-repo conformity.'
+author: 'Abderraouf Yacine Toumi'
+
+branding:
+  icon: 'shield'
+  color: 'blue'
+
+inputs:
+  path:
+    description: 'Directory to audit'
+    required: false
+    default: '.'
+  fail-on:
+    description: 'Fail threshold: error | warning | never'
+    required: false
+    default: 'error'
+  comment:
+    description: 'Post or update the report as a pull request comment'
+    required: false
+    default: 'true'
+  github-token:
+    description: 'Token used to post the pull request comment'
+    required: false
+    default: '${{ github.token }}'
+
+outputs:
+  exit_code:
+    description: '0 = pass, 1 = findings at or above the fail threshold'
+    value: ${{ steps.audit.outputs.exit_code }}
+  score:
+    description: 'Repository readiness score (0-100)'
+    value: ${{ steps.audit.outputs.score }}
+  grade:
+    description: 'Repository grade (A-F)'
+    value: ${{ steps.audit.outputs.grade }}
+
+runs:
+  using: 'composite'
+  steps:
+    - id: audit
+      shell: bash
+      env:
+        RRA_PATH: ${{ inputs.path }}
+        RRA_FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        set +e
+        node "$GITHUB_ACTION_PATH/bin/rra.mjs" "$RRA_PATH" \
+          --format markdown --fail-on "$RRA_FAIL_ON" \
+          --output "$RUNNER_TEMP/rra-report.md" \
+          --json-output "$RUNNER_TEMP/rra-report.json" --quiet
+        code=$?
+        echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+        node -e 'const j=require(process.env.RUNNER_TEMP+"/rra-report.json"); console.log("score="+j.summary.score); console.log("grade="+j.summary.grade);' >> "$GITHUB_OUTPUT"
+        cat "$RUNNER_TEMP/rra-report.md" >> "$GITHUB_STEP_SUMMARY"
+
+    - if: ${{ inputs.comment == 'true' && github.event_name == 'pull_request' }}
+      uses: actions/github-script@v9
+      env:
+        RRA_REPORT: ${{ runner.temp }}/rra-report.md
+      with:
+        github-token: ${{ inputs.github-token }}
+        script: |
+          const fs = require('fs');
+          const marker = '<!-- repo-readiness-auditor -->';
+          let text = fs.readFileSync(process.env.RRA_REPORT, 'utf8');
+          if (!text.includes(marker)) text = marker + '\n' + text;
+          if (text.length > 60000) text = text.slice(0, 60000) + '\n… (truncated)';
+          const { owner, repo } = context.repo;
+          const issue_number = context.payload.pull_request.number;
+          const comments = await github.rest.issues.listComments({ owner, repo, issue_number, per_page: 100 });
+          const existing = comments.data.find((c) => c.body && c.body.includes(marker));
+          if (existing) {
+            await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body: text });
+          } else {
+            await github.rest.issues.createComment({ owner, repo, issue_number, body: text });
+          }
+
+    - if: ${{ steps.audit.outputs.exit_code != '0' }}
+      shell: bash
+      run: |
+        echo "::error::Repo Readiness Auditor found issues at or above the fail threshold"
+        exit 1
