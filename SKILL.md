@@ -129,7 +129,7 @@ Scan for and classify these files using the table below:
 | `mcp_config.json` | Gemini CLI | 🚫 Gitignore | Contains local MCP server paths/tokens |
 | `.gemini/` | Gemini CLI | 🚫 Gitignore | Local Gemini state and settings |
 
-**2026 Best Practices for Agent Config Files** (per ETH Zurich research):
+**2026 Best Practices for Agent Config Files** (per ETH Zurich research, [arXiv:2602.11988](https://arxiv.org/abs/2602.11988)):
 - Keep agent instruction files (AGENTS.md, CLAUDE.md) **under 300 lines**
 - Use **progressive disclosure**: put detailed rules in subdirectories, not root
 - **Specify tools explicitly** (e.g., "use `uv` not `pip`") for better compliance
@@ -310,15 +310,16 @@ If the user explicitly asks you to "fix issues", "run remediation", "make it rea
    - `references/templates/SECURITY.md` -> copy to project root
    - `references/templates/CODE_OF_CONDUCT.md` -> copy to project root
    - `references/templates/dependabot.yml` -> copy to `.github/dependabot.yml`
-3. **Configure `CODEOWNERS` (Dynamic Generation)**: If missing, scaffold `.github/CODEOWNERS`.
+   - `references/templates/github-actions-oidc.yml` -> copy to `.github/workflows/` if the project deploys to a cloud provider
+2. **Configure `CODEOWNERS` (Dynamic Generation)**: If missing, scaffold `.github/CODEOWNERS`.
    - **CRITICAL**: Do NOT use placeholder organizations (like `@github-org/maintainers`).
    - If the project belongs to a personal account (e.g. `@Abderraouf-yt`), assign `*` to that exact username.
    - If the project belongs to a GitHub Organization, dynamically analyze the project requirements and prompt the user for the actual frontend/backend/security team handles to use.
-2. **Generate `.gitignore`**: If missing, write the aggregated patterns from `references/gitignore-patterns.md` to `.gitignore`.
-3. **Draft Documentation**: Write a basic `README.md` or `CONTRIBUTING.md` if they are completely missing.
-4. **Commit Fixes**: Use `run_command` to execute `git add .` and `git commit -m "chore: auto-remediate repository structure and add community standards"`
-5. **Finalization Handoff**: Once the commit succeeds, you MUST output this exact phrase to the user:
-   > *"The auto-remediation is complete and committed locally. Please run the `github-publish` workflow to sync these security standards to your remote repository."*
+3. **Generate `.gitignore`**: If missing, write the aggregated patterns from `references/gitignore-patterns.md` to `.gitignore`.
+4. **Draft Documentation**: Write a basic `README.md` or `CONTRIBUTING.md` if they are completely missing.
+5. **Commit Fixes**: Use your shell tool (`run_command`) to execute `git add .` and `git commit -m "chore: auto-remediate repository structure and add community standards"`.
+6. **Finalization Handoff**: Once the commit succeeds, report back with:
+   > *"The auto-remediation is complete and committed locally. Review the diff, then push the branch or open a pull request to sync these standards to your remote repository."*
 
 ---
 
@@ -357,7 +358,9 @@ Each local audit step maps to GitHub MCP tools as follows:
 | **Step 5**: Documentation | `find_by_name` | `get_file_contents(owner, repo, "README.md")`, `"LICENSE"`, etc. |
 | **Step 6**: Project structure | `list_dir`, `find_by_name` | `get_file_contents(owner, repo, "src/")` — recurse dirs |
 | **Step 7**: Secrets scan | `grep_search` | `search_code(q: "AKIA repo:{owner}/{repo}")` |
+| **Step 8**: AI Agent Skill audit | `view_file` | `get_file_contents(owner, repo, "SKILL.md")`, `search_code(q: "path:skills repo:{owner}/{repo}")` |
 | **Step 9**: MCP Server audit | `grep_search`, `view_file` | `search_code(q: "@modelcontextprotocol/sdk repo:{owner}/{repo}")` |
+| **Step 10**: CI/CD & Actions security | `grep_search`, `view_file` | `get_file_contents(owner, repo, ".github/workflows")`, `search_code(q: "pull_request_target repo:{owner}/{repo}")` |
 
 ### Remote Secrets Scanning via search_code
 
