@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-17
+### Added
+- **Step 10: CI/CD & Security Operations Audit** — checks GitHub Actions permissions, flags `pull_request_target` + `actions/checkout` risk, and verifies Dependabot/Renovate presence.
+- **Step 11: Auto-Remediation (Fix-It Mode)** — scaffolds missing files from `references/templates/` and `scripts/setup-pre-commit.sh`.
+- Repository grade (A–F) and "Remediation & Prevention" section in the audit output.
+- `references/remediation-guide.md` and `references/mcp-standards.md`.
+
+### Fixed
+- Step 11 numbering and ordering.
+- Remote tool mapping now covers Steps 8 and 10.
+- OIDC workflow template action versions bumped (`actions/checkout@v7`, `aws-actions/configure-aws-credentials@v6`, `google-github-actions/auth@v3`).
+- Replaced the reference to the non-existent `github-publish` workflow with plain push/PR handoff guidance.
+- Linked the ETH Zurich AGENTS.md research (arXiv:2602.11988).
+- README: step count 9 → 11, added the new audit features, removed a stale unrelated badge.
+
 ## [1.1.0] - 2026-03-01
 ### Added
 - **Step 9: MCP Server Standards Audit (Conditional)** — Detects Model Context Protocol servers and audits them against 2026 best practices.
