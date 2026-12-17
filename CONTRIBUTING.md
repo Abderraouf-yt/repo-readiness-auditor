@@ -13,9 +13,9 @@ Below are guidelines to help you effectively contribute.
    - Or just copy it to your `.agents/skills` folder.
 4. **Create a branch** for your edits (`git checkout -b feature/my-awesome-pattern`).
 5. **Make your changes**. 
-   - If adding new detect secrets patterns, add them to `references/secret-patterns.md`.
-   - If adding a new tech stack, update both `SKILL.md` detection logic and `references/project-structures.md`.
-6. **Test your changes** by running the auditor on a dummy repository.
+   - If adding secret patterns, add them to `src/rules/secret-patterns.mjs` (and document them in `references/secret-patterns.md`).
+   - If adding a new tech stack, update `src/detect.mjs` and `references/project-structures.md`.
+6. **Test your changes**: `node --test tests/*.test.mjs` and `node bin/rra.mjs .`.
 7. **Commit your changes**. Ensure your commit messages clearly describe what you changed.
 8. **Push** to your fork and submit a **Pull Request**.
 

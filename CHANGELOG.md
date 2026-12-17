@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-17
+### Added
+- **Deterministic CLI** (`npx repo-readiness-auditor`, zero dependencies, Node ≥18) with 8 checks: `docs`, `hygiene`, `secrets`, `gitignore`, `workflows`, `agent`, `skills`, `mcp`.
+- Output formats: pretty console, Markdown, JSON (`--format`, `--output`, `--json-output`); exit codes `0`/`1`/`2` via `--fail-on error|warning|never`; `--only` / `--ignore`.
+- `rra-ignore` / `rra-ignore-file` inline suppression for false positives.
+- **Composite GitHub Action** (`action.yml`): PR comment upsert (marker-based), job summary, outputs `exit_code`, `score`, `grade`.
+- 11-test `node:test` suite + `ci.yml` (tests + action self-test).
+- `docs/EVIDENCE.md` — scan across 30+ public repos with false-positive review.
+
+### Changed
+- **SKILL.md cut from 485 to 86 lines** — it now tells the agent to run the CLI instead of eyeballing files; deep context stays in `references/`.
+- README rewritten around CLI, Action and skill usage.
+
 ## [1.2.0] - 2026-12-17
 ### Added
 - **Step 10: CI/CD & Security Operations Audit** — checks GitHub Actions permissions, flags `pull_request_target` + `actions/checkout` risk, and verifies Dependabot/Renovate presence.
