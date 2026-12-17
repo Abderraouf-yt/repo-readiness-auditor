@@ -154,3 +154,23 @@ test('CLI: exit codes and JSON output', () => {
   assert.match(r4.stdout.trim(), /^\d+\.\d+\.\d+$/);
   rmSync(dir, { recursive: true, force: true });
 });
+
+test('rra-ignore suppresses a finding on that line', () => {
+  const dir = makeRepo({
+    ...CLEAN,
+    'src/app.js': `const k = "${FAKE_AWS}"; // rra-ignore\n`,
+  });
+  const r = runAudit(dir);
+  assert.equal(r.findings.filter((f) => f.id === 'secrets.aws-access-key-id').length, 0);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('rra-ignore-file suppresses the whole file', () => {
+  const dir = makeRepo({
+    ...CLEAN,
+    'src/app.js': `// rra-ignore-file\nconst k = "${FAKE_AWS}";\n`,
+  });
+  const r = runAudit(dir);
+  assert.equal(r.findings.filter((f) => f.id === 'secrets.aws-access-key-id').length, 0);
+  rmSync(dir, { recursive: true, force: true });
+});
