@@ -14,6 +14,11 @@ GitHub Actions, broken `.gitignore` coverage — and the files nobody else linte
 npx repo-readiness-auditor .
 ```
 
+> Not on npm yet? Run it straight from GitHub:
+> ```bash
+> npx github:Abderraouf-yt/repo-readiness-auditor .
+> ```
+
 ```text
 🛡  Repo Readiness Audit — my-app
    Grade B · 82/100 · ✖ 0 error(s) · ⚠ 3 warning(s) · ℹ 2 note(s)
