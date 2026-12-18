@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.2] - 2026-12-18
+### Fixed
+- `frontmatter`: decode YAML escapes in double-quoted scalars before measuring the description length — escaped quotes (`\"`) inflated the count and produced false `skills.description-too-long` errors (seen on `forcedotcom/sf-skills`).
+
+### Added
+- `tests/regressions.test.mjs` — 9 regression tests locking the v2.0.1 false-positive fixes: `LICENSE-APACHE`/`license-mit`, `env.example`, `#anchor` + glob references, `_authToken=${VAR}`, PGP public key / public certificate, `*.test.ts` downgrade, harmless `.env`, quoted-description escapes.
+- `docs/SHOWCASE.md` — live scan of 5 small GitHub Trending repos (18.8k–215k ★).
+
 ## [2.0.1] - 2026-12-17
 ### Fixed — false positives found by the v2.0.0 evidence run (`docs/EVIDENCE.md`)
 - `secrets`: placeholder downgrade now applies to all severities; findings inside test/fixture paths and `*.test.*` files are downgraded one level; `PLACEHOLDER_RE` adds `password`, `passwd`, `should_be`.

@@ -106,7 +106,7 @@ Deep context lives in `references/` and is loaded on demand: `secret-patterns.md
 ## Evidence
 
 We ran v2.0.0 across 35 real public repositories (then re-ran the v2.0.1 false-positive fixes) and published the catch table, with an
-honest false-positive review: **[docs/EVIDENCE.md](docs/EVIDENCE.md)**.
+honest false-positive review: **[docs/EVIDENCE.md](docs/EVIDENCE.md)**. Live results on small GitHub Trending repos: **[docs/SHOWCASE.md](docs/SHOWCASE.md)**.
 
 ## Development
 

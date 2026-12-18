@@ -1,6 +1,6 @@
 {
   "name": "repo-readiness-auditor",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Deterministic readiness audit for AI-era repositories: leaked secrets, workflow permissions, .gitignore coverage, AGENTS.md hygiene, MCP-server and skill-repo conformity. CLI + GitHub Action + agent skill.",
   "type": "module",
   "license": "MIT",

@@ -35,9 +35,14 @@ export function parseFrontmatter(text) {
       }
       val = parts.join(' ').replace(/\s+/g, ' ').trim();
     } else {
-      if ((val.startsWith('"') && val.endsWith('"') && val.length >= 2) ||
-          (val.startsWith("'") && val.endsWith("'") && val.length >= 2)) {
-        val = val.slice(1, -1);
+      if (val.startsWith('"') && val.endsWith('"') && val.length >= 2) {
+        try {
+          val = JSON.parse(val); // decode \" \n \u etc. in YAML double-quoted scalars
+        } catch {
+          val = val.slice(1, -1);
+        }
+      } else if (val.startsWith("'") && val.endsWith("'") && val.length >= 2) {
+        val = val.slice(1, -1).replace(/''/g, "'");
       }
       i += 1;
     }
