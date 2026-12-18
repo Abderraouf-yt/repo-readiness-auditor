@@ -90,10 +90,14 @@ Outputs: `exit_code`, `score`, `grade`.
 
 ## Use as an agent skill
 
+```bash
+npx skills add Abderraouf-yt/repo-readiness-auditor
+```
+
 `SKILL.md` is the agent-facing entrypoint — it tells the agent to **run the CLI** instead of
-eyeballing files. Copy this repo into your agent's skills folder (e.g.
-`.agents/skills/repo-readiness-auditor`) or install it with your agent CLI; the skill only
-needs `node` and `npx` on the host.
+eyeballing files. The skill bundles the CLI (`bin/` + `src/`), so it works even before the npm
+package is published. You can also copy this repo into your agent's skills folder (e.g.
+`.agents/skills/repo-readiness-auditor`); the host only needs `node`.
 
 Deep context lives in `references/` and is loaded on demand: `secret-patterns.md`,
 `gitignore-patterns.md`, `project-structures.md`, `mcp-standards.md`, `skill-standards.md`,
