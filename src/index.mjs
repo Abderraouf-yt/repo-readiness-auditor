@@ -11,7 +11,7 @@ import { checkSkills } from './checks/skills.mjs';
 import { checkMcp } from './checks/mcp.mjs';
 import { summarize, sortFindings, exitCodeFor } from './scoring.mjs';
 
-export const VERSION = '2.0.1';
+export const VERSION = '2.0.2';
 export const CHECK_NAMES = ['docs', 'hygiene', 'secrets', 'gitignore', 'workflows', 'agent', 'skills', 'mcp'];
 
 /**
